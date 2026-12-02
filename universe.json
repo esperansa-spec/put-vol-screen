@@ -31,6 +31,61 @@
 },
 {
 "m": "JP",
+"t": "285A",
+"n": "Kioxia"
+},
+{
+"m": "JP",
+"t": "3436",
+"n": "SUMCO"
+},
+{
+"m": "JP",
+"t": "4004",
+"n": "Resonac"
+},
+{
+"m": "JP",
+"t": "4062",
+"n": "Ibiden"
+},
+{
+"m": "JP",
+"t": "5016",
+"n": "JX Advanced Metals"
+},
+{
+"m": "JP",
+"t": "5631",
+"n": "Japan Steel Works"
+},
+{
+"m": "JP",
+"t": "5706",
+"n": "Mitsui Kinzoku"
+},
+{
+"m": "JP",
+"t": "5713",
+"n": "Sumitomo Metal Mining"
+},
+{
+"m": "JP",
+"t": "5801",
+"n": "Furukawa Electric"
+},
+{
+"m": "JP",
+"t": "5802",
+"n": "Sumitomo Electric"
+},
+{
+"m": "JP",
+"t": "5803",
+"n": "Fujikura"
+},
+{
+"m": "JP",
 "t": "6146",
 "n": "Disco"
 },
@@ -38,6 +93,31 @@
 "m": "JP",
 "t": "6501",
 "n": "Hitachi"
+},
+{
+"m": "JP",
+"t": "6594",
+"n": "Nidec"
+},
+{
+"m": "JP",
+"t": "6701",
+"n": "NEC"
+},
+{
+"m": "JP",
+"t": "6723",
+"n": "Renesas"
+},
+{
+"m": "JP",
+"t": "6752",
+"n": "Panasonic"
+},
+{
+"m": "JP",
+"t": "6762",
+"n": "TDK"
 },
 {
 "m": "JP",
@@ -53,6 +133,21 @@
 "m": "JP",
 "t": "6920",
 "n": "Lasertec"
+},
+{
+"m": "JP",
+"t": "6963",
+"n": "Rohm"
+},
+{
+"m": "JP",
+"t": "6976",
+"n": "Taiyo Yuden"
+},
+{
+"m": "JP",
+"t": "6981",
+"n": "Murata"
 },
 {
 "m": "JP",
@@ -118,6 +213,11 @@
 "m": "JP",
 "t": "8766",
 "n": "Tokio Marine"
+},
+{
+"m": "JP",
+"t": "9984",
+"n": "SoftBank Group"
 },
 {
 "m": "US",
