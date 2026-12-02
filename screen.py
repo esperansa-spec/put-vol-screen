@@ -354,6 +354,7 @@ def main():
 
     jd, jraw = jpx_file(); jp = jp_options(jraw) if jraw else {}
     log(f"JPX file {jd}: {len(jp)} single-stock underlyings")
+    print("JPXDUMP " + json.dumps({c: cm_interp(p, [90])[0] for c, p in jp.items()}), flush=True)
     hd, htext = hkex_file(); log(f"HKEX report {hd}: {'ok' if htext else 'missing'}")
 
     rows = []
