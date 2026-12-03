@@ -31,11 +31,13 @@ tr:hover td{background:var(--sel)}tr.sel td{background:var(--sel)}
 .cv{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 14px}
 .cv h3{font-size:13px;margin:0;font-weight:600}.cv .m{color:var(--ink2);font-size:12px;margin:2px 0 4px}
 .cv .m b{color:var(--ink);font-weight:600}
+.search{display:flex;align-items:center;gap:8px;margin-bottom:12px}.search input{flex:1;max-width:420px;padding:8px 10px;font-size:14px}.search .mut{font-size:12px}
 .note{color:var(--ink2);font-size:12px;margin-top:12px;line-height:1.5}
 </style></head><body><div class="wrap">
 <h1>Put vol screen</h1><p class="sub" id="sub"></p>
 <div class="gauges" id="gauges"></div>
 <div class="curves" id="curves"></div>
+<div class="search"><input id="q" type="search" placeholder="Search ticker or name, e.g. AXON or axon nvda 6857" autocomplete="off" spellcheck="false"><span class="mut" id="qn"></span></div>
 
 <div class="bar"><div class="seg" id="mk"></div>
 <label>Min IV pctile <input id="minp" type="number" min="0" max="100" step="10" value="0" style="width:64px"></label>
@@ -52,14 +54,17 @@ $('#gauges').innerHTML=D.gauges.map(g=>`<div class="g"><div class="l">${g.name}$
 const MK=['All','US','JP','HK'];let mk='All',sortK='iv',sortD=-1,selT=null;
 $('#mk').innerHTML=MK.map(m=>`<button data-m="${m}" class="${m==mk?'on':''}">${m}</button>`).join('');
 $('#mk').onclick=e=>{if(!e.target.dataset.m)return;mk=e.target.dataset.m;[...$('#mk').children].forEach(b=>b.classList.toggle('on',b.dataset.m==mk));render()};
-$('#minp').oninput=render;$('#hideRV').onchange=render;
+$('#minp').oninput=render;$('#q').oninput=render;
+$('#q').onkeydown=e=>{if(e.key=='Escape'){e.target.value='';render()}else if(e.key=='Enter'){const r=$('#tb tr');if(r)r.click()}};
+function qmatch(r,terms){if(!terms.length)return true;const t=String(r.t).toLowerCase(),n=String(r.n||'').toLowerCase();return terms.some(s=>t.startsWith(s)||n.includes(s))}$('#hideRV').onchange=render;
 const COLS=[['m','Mkt',1],['t','Ticker',1],['n','Name',1],['iv','IV 90d'],['ivp','IV pctile'],['iv180','IV 180d'],['rv20','RV 20d'],['ivrv','IV / RV'],['rvp','RV pctile'],['q','Quality'],['asof','As of']];
 $('#hd').innerHTML=COLS.map(([k,l,left])=>`<th data-k="${k}" class="${left?'l':''}">${l}</th>`).join('');
 $('#hd').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortD=(sortK==k)?-sortD:-1;sortK=k;render()};
 function heat(p){if(p==null)return'';const s=p<50?'':p<70?'--h1':p<85?'--h2':p<95?'--h3':'--h4';return s?`background:var(${s})`:''}
 function pc(p,n){if(p==null)return n!=null?`<span class="mut">${n}d</span>`:'<span class="mut">–</span>';return`<span class="pc" style="${heat(p)}">${Math.round(p)}</span>`}
-function render(){const mp=+$('#minp').value||0,hide=$('#hideRV').checked;
- let rows=D.rows.filter(r=>(mk=='All'||r.m==mk)&&(!hide||r.q!='RV')&&(mp==0||(r.ivp!=null&&r.ivp>=mp)));
+function render(){const mp=+$('#minp').value||0,hide=$('#hideRV').checked,terms=$('#q').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+ let rows=D.rows.filter(r=>(mk=='All'||r.m==mk)&&(!hide||r.q!='RV')&&(mp==0||(r.ivp!=null&&r.ivp>=mp))&&qmatch(r,terms));
+ $('#qn').textContent=terms.length?`${rows.length} match${rows.length==1?'':'es'}`:'';
  rows.sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*sortD});
  $('#tb').innerHTML=rows.map(r=>`<tr data-t="${r.m}|${r.t}" class="${selT==r.m+'|'+r.t?'sel':''}"><td class="l">${r.m}</td><td class="l"><b>${r.t}</b></td><td class="l">${r.n||''}${r.earn!=null&&r.earn>=0&&r.earn<=D.tenor?' <span class="tag" title="Earnings in '+r.earn+'d">E</span>':''}</td>
  <td>${r.iv==null?'<span class="mut">–</span>':pct(r.iv)+(r.how&&r.how.startsWith('extrap')?'<span class="tag" title="'+r.how+'">*</span>':'')}</td><td>${r.iv==null?'<span class="mut">–</span>':pc(r.ivp,r.ivn)}</td>
