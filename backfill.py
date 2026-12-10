@@ -110,15 +110,16 @@ def main():
         s = spot[d]
         dte = [((e - d).days, e) for e in exps if (e - d).days >= MIN_DTE]
         lo = [x for x in dte if x[0] <= TENOR]; hi = [x for x in dte if x[0] >= TENOR]
-        if not lo or not hi:
-            continue                                                  # 90d not bracketed by expiries still listed
         pts = []
-        for n, e in {lo[-1], hi[0]}:
-            v = exp_vol(e, d, s)
-            if v:
-                pts.append((n, v))
-        if len(pts) < len({lo[-1], hi[0]}):
-            continue
+        for side in (lo[::-1][:4], hi[:4]):                             # nearest expiry first; step out when a
+            for n, e in side:                                             # contract was not yet listed on d
+                if any(p[0] == n for p in pts):
+                    break
+                v = exp_vol(e, d, s)
+                if v:
+                    pts.append((n, v)); break
+        if not (any(p[0] <= TENOR for p in pts) and any(p[0] >= TENOR for p in pts)):
+            continue                                                      # 90d not bracketed on this date
         v, how = cm_vol(pts, TENOR)
         if v and how == "interp" and 0.05 < v < 3:
             raw[d] = v
