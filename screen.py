@@ -317,13 +317,16 @@ def yf_sym(m, t):
 
 def rv_block(close: pd.Series):
     lr = np.log(close).diff().dropna()
-    rv20 = lr.rolling(20).std() * math.sqrt(252)
-    rv60 = lr.rolling(60).std() * math.sqrt(252)
-    s = rv20.dropna().iloc[-504:]
+    rv20 = (lr.rolling(20).std() * math.sqrt(252)).dropna()
+    rv60 = (lr.rolling(60).std() * math.sqrt(252)).dropna()
+    if not len(rv20):                                         # newly listed: under 21 closes, no RV yet
+        return None, None, None, [], []
+    s = rv20.iloc[-504:]
     cur = float(s.iloc[-1])
     pct = float((s < cur).mean() * 100 + (s == cur).mean() * 50)
-    tail = rv20.dropna().iloc[-252:]
-    return cur, float(rv60.dropna().iloc[-1]), pct, [d.date().isoformat() for d in tail.index], [round(float(x), 4) for x in tail]
+    tail = rv20.iloc[-252:]
+    return (cur, float(rv60.iloc[-1]) if len(rv60) else None, pct,
+            [d.date().isoformat() for d in tail.index], [round(float(x), 4) for x in tail])
 
 
 def earnings_days(sym):
@@ -361,7 +364,7 @@ def main():
         m, t = u["m"], u["t"]; key = f"{m}|{t}"
         try:
             close = px[sym]["Close"].dropna() if sym in px.columns.get_level_values(0) else pd.Series(dtype=float)
-            if len(close) < 30:
+            if len(close) < 2:
                 log(f"{key}: no prices"); continue
             spot = float(close.iloc[-1]); asof = close.index[-1].date().isoformat()
             rv20, rv60, rvp, hd_, hrv = rv_block(close)
