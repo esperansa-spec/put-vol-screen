@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: python backfill.py "${{ inputs.ticker }}" "${{ inputs.days }}"
+      - run: for t in ${{ inputs.ticker }}; do python backfill.py "$t" "${{ inputs.days }}" || echo "backfill $t - nothing written"; done
       - run: python screen.py
       - name: publish
         run: |
