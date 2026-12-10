@@ -1,0 +1,29 @@
+name: one-off IV backfill
+on:
+  workflow_dispatch:
+    inputs:
+      ticker: {description: "US ticker to backfill", default: "SPCX", required: true}
+      days: {description: "calendar days back", default: "200", required: true}
+permissions:
+  contents: write
+concurrency: {group: refresh, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: python backfill.py "${{ inputs.ticker }}" "${{ inputs.days }}"
+      - run: python screen.py
+      - name: publish
+        run: |
+          git config user.name "IV dashboard"
+          git config user.email "iv-dashboard@users.noreply.github.com"
+          git add index.html data/store.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "IV backfill ${{ inputs.ticker }} + refresh $(TZ=Asia/Hong_Kong date +%F)"
+          git pull -q --rebase -X theirs origin "${GITHUB_REF_NAME}" || true
+          git push origin HEAD:"${GITHUB_REF_NAME}"
